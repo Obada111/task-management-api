@@ -23,6 +23,7 @@ A task management application built with Node.js, Express 5, TypeScript, and Han
 - Express 5
 - TypeScript
 - Express Handlebars 9 and Handlebars
+- Custom CSS (served via `express.static`, no external CSS frameworks)
 - UUID for task IDs
 - dotenv for environment configuration
 - nodemon and ts-node for development
@@ -34,6 +35,9 @@ A task management application built with Node.js, Express 5, TypeScript, and Han
 task-management-api/
 ├── data/
 │   └── tasks.json
+├── public/
+│   └── css/
+│       └── styles.css
 ├── src/
 │   ├── controllers/
 │   │   ├── task.controller.ts
@@ -73,6 +77,7 @@ task-management-api/
 | Directory / File | Description |
 | --- | --- |
 | `data/tasks.json` | Stores all tasks. |
+| `public/css/styles.css` | Stylesheet for the Handlebars web interface. |
 | `src/routes` | Defines the API and web routes. |
 | `src/controllers` | Handles API requests and web page requests. |
 | `src/services` | Contains the task business logic. |
@@ -167,7 +172,7 @@ npm run build
 npm start
 ```
 
-`npm run build` compiles the TypeScript files into `dist/`. The `postbuild` script then copies `src/views` to `dist/views`, so the compiled application can render the Handlebars pages. Run `npm start` from the project root so the application can find `data/tasks.json`.
+`npm run build` compiles the TypeScript files into `dist/`. The `postbuild` script then copies `src/views` to `dist/views`, so the compiled application can render the Handlebars pages. Run `npm start` from the project root so the application can locate `data/tasks.json` and `public/`.
 
 ### Type checking
 
@@ -375,7 +380,7 @@ The web interface is server-rendered with Express Handlebars and is available un
 - After a successful create, update, or delete, the controller redirects with status `303` to prevent duplicate submissions.
 - If form validation fails, the form is rendered again with status `400` and the validation error message. The submitted values are kept so the user does not need to retype them.
 - If a task does not exist, the web interface renders the error page with status `404`.
-- The web interface uses plain HTML. No CSS or frontend framework is included.
+- The web interface is styled with custom responsive CSS (`public/css/styles.css`) without external CSS or JavaScript frameworks.
 
 ## Error Handling and Validation
 
