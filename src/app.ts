@@ -12,6 +12,15 @@ import {
 
 const app = express();
 
+app.disable("x-powered-by");
+
+app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    next();
+});
+
 app.engine("hbs", engine({
     extname: ".hbs",
     defaultLayout: "main",
@@ -27,8 +36,8 @@ app.set("views", path.join(__dirname, "views"));
 
 app.use(express.static(path.join(__dirname, "..", "public")));
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: "16kb" }));
+app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 
 app.get("/health", (_req, res) => {
     res.status(200).json({

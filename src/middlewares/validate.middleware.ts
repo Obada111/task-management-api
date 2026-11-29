@@ -1,12 +1,14 @@
 import type { Request, Response, NextFunction } from "express";
 
-const ALLOWED_UPDATE_FIELDS = [
+const ALLOWED_TASK_FIELDS = [
     "title",
     "description",
     "status",
     "priority",
     "dueDate"
 ] as const;
+
+const ALLOWED_PATCH_FIELDS = ["status"] as const;
 
 function isValidCalendarDate(value: string): boolean {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -23,12 +25,26 @@ function isValidCalendarDate(value: string): boolean {
     );
 }
 
+export function isValidUuid(value: string): boolean {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
 export function getTaskValidationError(body: unknown, method: string): string | null {
-    if (!body || typeof body !== "object") {
-        return "Request body is required";
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+        return "Request body must be a JSON object";
     }
 
     const data = body as Record<string, unknown>;
+    const allowedFields: readonly string[] = method === "PATCH"
+        ? ALLOWED_PATCH_FIELDS
+        : ALLOWED_TASK_FIELDS;
+
+    for (const key of Object.keys(data)) {
+        if (!allowedFields.includes(key)) {
+            return `Unknown field: ${key}`;
+        }
+    }
+
     const { title, description, status, priority, dueDate } = data;
 
     if (method === "POST" && title === undefined) {
@@ -40,7 +56,7 @@ export function getTaskValidationError(body: unknown, method: string): string | 
     }
 
     if (method === "PUT") {
-        const hasAllowedField = ALLOWED_UPDATE_FIELDS.some(
+        const hasAllowedField = ALLOWED_TASK_FIELDS.some(
             (field) => data[field] !== undefined
         );
 

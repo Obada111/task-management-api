@@ -20,7 +20,15 @@ export function notFoundHandler(req: Request, res: Response) {
 }
 
 export function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
-    console.log(err);
+    console.error(err);
+
+    if (err instanceof SyntaxError && "status" in err && (err as { status?: number }).status === 400) {
+        res.status(400).json({
+            success: false,
+            message: "Invalid JSON payload"
+        });
+        return;
+    }
 
     if (isWebRequest(req)) {
         res.status(500).render("error", {

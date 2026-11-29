@@ -8,7 +8,7 @@ import {
     updateTask
 } from "../services/task.service";
 
-import { getTaskValidationError } from "../middlewares/validate.middleware";
+import { getTaskValidationError, isValidUuid } from "../middlewares/validate.middleware";
 
 import type {
     CreateTaskInput,
@@ -129,6 +129,11 @@ export async function createTaskFromForm(req: Request, res: Response, next: Next
 export async function getTaskPage(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const id = String(req.params.id);
+        if (!isValidUuid(id)) {
+            renderTaskNotFound(res);
+            return;
+        }
+
         const task = await getTaskById(id);
 
         if (!task) {
@@ -148,6 +153,11 @@ export async function getTaskPage(req: Request, res: Response, next: NextFunctio
 export async function getEditTaskForm(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const id = String(req.params.id);
+        if (!isValidUuid(id)) {
+            renderTaskNotFound(res);
+            return;
+        }
+
         const task = await getTaskById(id);
 
         if (!task) {
@@ -167,6 +177,11 @@ export async function getEditTaskForm(req: Request, res: Response, next: NextFun
 export async function updateTaskFromForm(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const id = String(req.params.id);
+        if (!isValidUuid(id)) {
+            renderTaskNotFound(res);
+            return;
+        }
+
         const existingTask = await getTaskById(id);
 
         if (!existingTask) {
@@ -219,6 +234,11 @@ export async function updateTaskFromForm(req: Request, res: Response, next: Next
 export async function deleteTaskFromForm(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const id = String(req.params.id);
+        if (!isValidUuid(id)) {
+            renderTaskNotFound(res);
+            return;
+        }
+
         const deleted = await deleteTask(id);
 
         if (!deleted) {

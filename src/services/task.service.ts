@@ -56,8 +56,9 @@ export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
         });
     }
 
-    if (query.search) {
-        const escapedSearch = query.search.toLowerCase().replace(/[\\%_]/g, "\\$&");
+    const trimmedSearch = query.search?.trim();
+    if (trimmedSearch) {
+        const escapedSearch = trimmedSearch.toLowerCase().replace(/[\\%_]/g, "\\$&");
         queryBuilder.andWhere(
             "(LOWER(task.title) LIKE :search ESCAPE '\\\\' OR LOWER(task.description) LIKE :search ESCAPE '\\\\')",
             { search: `%${escapedSearch}%` }
