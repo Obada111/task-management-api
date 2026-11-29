@@ -1,0 +1,60 @@
+<h1>All Tasks</h1>
+
+<p>
+    <a href="/tasks/new">Create a new task</a>
+</p>
+
+{{#if tasks.length}}
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Due date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each tasks}}
+                <tr>
+                    <td>
+                        <a href="/tasks/{{id}}">{{title}}</a>
+                    </td>
+                    <td>{{status}}</td>
+                    <td>{{priority}}</td>
+                    <td>
+                        {{#if dueDate}}
+                            {{dueDate}}
+                        {{else}}
+                            No due date
+                        {{/if}}
+                    </td>
+                    <td>
+                        <a href="/tasks/{{id}}/edit">Edit</a>
+
+                        <form action="/tasks/{{id}}/delete" method="POST" onsubmit="return confirm('Delete this task?');">
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {{/each}}
+        </tbody>
+    </table>
+
+    {{#if hasMultiplePages}}
+        <p>Page {{pagination.page}} of {{pagination.totalPages}}</p>
+
+        <p>
+            {{#if hasPreviousPage}}
+                <a href="/tasks?page={{previousPage}}">Previous</a>
+            {{/if}}
+
+            {{#if hasNextPage}}
+                <a href="/tasks?page={{nextPage}}">Next</a>
+            {{/if}}
+        </p>
+    {{/if}}
+{{else}}
+    <p>No tasks yet. Create your first task!</p>
+{{/if}}

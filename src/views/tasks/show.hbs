@@ -1,0 +1,51 @@
+<h1>{{task.title}}</h1>
+
+<p>
+    <strong>Description:</strong>
+    {{#if task.description}}
+        {{task.description}}
+    {{else}}
+        <em>No description</em>
+    {{/if}}
+</p>
+
+<p>
+    <strong>Status:</strong>
+    {{task.status}}
+</p>
+
+<p>
+    <strong>Priority:</strong>
+    {{task.priority}}
+</p>
+
+<p>
+    <strong>Due date:</strong>
+    {{#if task.dueDate}}
+        {{task.dueDate}}
+    {{else}}
+        No due date
+    {{/if}}
+</p>
+
+<p>
+    <strong>Created:</strong>
+    {{task.createdAt}}
+</p>
+
+<p>
+    <strong>Updated:</strong>
+    {{task.updatedAt}}
+</p>
+
+<p>
+    <a href="/tasks/{{task.id}}/edit">Edit this task</a>
+</p>
+
+<form action="/tasks/{{task.id}}/delete" method="POST" onsubmit="return confirm('Delete this task?');">
+    <button type="submit">Delete this task</button>
+</form>
+
+<p>
+    <a href="/tasks">Back to all tasks</a>
+</p>

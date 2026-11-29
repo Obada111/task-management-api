@@ -1,61 +1,67 @@
 import type { Request, Response, NextFunction } from "express";
 
-export function validateTask(req: Request, res: Response, next: NextFunction) {
-    if (!req.body) {
-        res.status(400).json({ success: false, message: "Request body is required" });
-        return;
+export function getTaskValidationError(body: unknown, method: string): string | null {
+    if (!body || typeof body !== "object") {
+        return "Request body is required";
     }
 
-    const { title, description, status, priority, dueDate } = req.body;
+    const data = body as Record<string, unknown>;
+    const { title, description, status, priority, dueDate } = data;
 
-    if (req.method === "POST" && title === undefined) {
-        res.status(400).json({ success: false, message: "Title is required" });
-        return;
+    if (method === "POST" && title === undefined) {
+        return "Title is required";
     }
 
-    if (req.method === "PATCH" && status === undefined) {
-        res.status(400).json({ success: false, message: "Status is required" });
-        return;
+    if (method === "PATCH" && status === undefined) {
+        return "Status is required";
     }
 
-    if (req.method === "PUT" && Object.keys(req.body).length === 0) {
-        res.status(400).json({ success: false, message: "Send at least one field to update" });
-        return;
+    if (method === "PUT" && Object.keys(data).length === 0) {
+        return "Send at least one field to update";
     }
 
     if (title !== undefined) {
         if (typeof title !== "string" || title.trim() === "") {
-            res.status(400).json({ success: false, message: "Title must be a non-empty text" });
-            return;
+            return "Title must be a non-empty text";
         }
         if (title.length > 120) {
-            res.status(400).json({ success: false, message: "Title must be at most 120 characters" });
-            return;
+            return "Title must be at most 120 characters";
         }
     }
 
     if (description !== undefined) {
         if (typeof description !== "string" || description.length > 1000) {
-            res.status(400).json({ success: false, message: "Description must be a text of at most 1000 characters" });
-            return;
+            return "Description must be a text of at most 1000 characters";
         }
     }
 
-    if (status !== undefined && !["pending", "in-progress", "completed"].includes(status)) {
-        res.status(400).json({ success: false, message: "Invalid status" });
-        return;
+    if (status !== undefined) {
+        if (typeof status !== "string" || !["pending", "in-progress", "completed"].includes(status)) {
+            return "Invalid status";
+        }
     }
 
-    if (priority !== undefined && !["low", "medium", "high"].includes(priority)) {
-        res.status(400).json({ success: false, message: "Invalid priority" });
-        return;
+    if (priority !== undefined) {
+        if (typeof priority !== "string" || !["low", "medium", "high"].includes(priority)) {
+            return "Invalid priority";
+        }
     }
 
     if (dueDate !== undefined && dueDate !== null) {
         if (typeof dueDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || isNaN(Date.parse(dueDate))) {
-            res.status(400).json({ success: false, message: "dueDate must be a valid date like 2026-12-31" });
-            return;
+            return "dueDate must be a valid date like 2026-12-31";
         }
+    }
+
+    return null;
+}
+
+export function validateTask(req: Request, res: Response, next: NextFunction) {
+    const error = getTaskValidationError(req.body, req.method);
+
+    if (error) {
+        res.status(400).json({ success: false, message: error });
+        return;
     }
 
     next();
