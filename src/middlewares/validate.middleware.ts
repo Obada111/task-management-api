@@ -1,5 +1,28 @@
 import type { Request, Response, NextFunction } from "express";
 
+const ALLOWED_UPDATE_FIELDS = [
+    "title",
+    "description",
+    "status",
+    "priority",
+    "dueDate"
+] as const;
+
+function isValidCalendarDate(value: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        return false;
+    }
+
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+
+    return (
+        date.getUTCFullYear() === year &&
+        date.getUTCMonth() === month - 1 &&
+        date.getUTCDate() === day
+    );
+}
+
 export function getTaskValidationError(body: unknown, method: string): string | null {
     if (!body || typeof body !== "object") {
         return "Request body is required";
@@ -16,8 +39,14 @@ export function getTaskValidationError(body: unknown, method: string): string | 
         return "Status is required";
     }
 
-    if (method === "PUT" && Object.keys(data).length === 0) {
-        return "Send at least one field to update";
+    if (method === "PUT") {
+        const hasAllowedField = ALLOWED_UPDATE_FIELDS.some(
+            (field) => data[field] !== undefined
+        );
+
+        if (!hasAllowedField) {
+            return "Send at least one valid field to update";
+        }
     }
 
     if (title !== undefined) {
@@ -48,7 +77,7 @@ export function getTaskValidationError(body: unknown, method: string): string | 
     }
 
     if (dueDate !== undefined && dueDate !== null) {
-        if (typeof dueDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || isNaN(Date.parse(dueDate))) {
+        if (typeof dueDate !== "string" || !isValidCalendarDate(dueDate)) {
             return "dueDate must be a valid date like 2026-12-31";
         }
     }

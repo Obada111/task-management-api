@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from "uuid";
-import { readTasks, writeTasks } from "../utils/file.utils";
+import { readTasks, withTasksLock, writeTasks } from "../utils/file.utils";
 import type {
     Task,
     CreateTaskInput,
@@ -69,8 +69,17 @@ export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
         return order === "asc" ? value : -value;
     });
 
-    const page = query.page || 1;
-    const limit = query.limit || 10;
+    const MAX_LIMIT = 100;
+    const rawPage = query.page;
+    const page = rawPage !== undefined && Number.isFinite(rawPage)
+        ? Math.max(1, Math.floor(rawPage))
+        : 1;
+
+    const rawLimit = query.limit;
+    const limit = rawLimit !== undefined && Number.isFinite(rawLimit)
+        ? Math.min(MAX_LIMIT, Math.max(1, Math.floor(rawLimit)))
+        : 10;
+
     const total = result.length;
     const totalPages = Math.ceil(total / limit);
     const start = (page - 1) * limit;
@@ -87,69 +96,73 @@ export async function getTaskById(id: string): Promise<Task | null> {
 }
 
 export async function createTask(input: CreateTaskInput): Promise<Task> {
-    const tasks = await readTasks();
+    return withTasksLock(async () => {
+        const tasks = await readTasks();
 
-    const now = new Date().toISOString();
+        const now = new Date().toISOString();
 
-    const newTask: Task = {
-        id: uuidv4(),
-        title: input.title.trim(),
-        description: input.description?.trim() ?? "",
-        status: input.status ?? "pending",
-        priority: input.priority ?? "medium",
-        ...(input.dueDate ? { dueDate: input.dueDate } : {}),
-        createdAt: now,
-        updatedAt: now
-    };
+        const newTask: Task = {
+            id: uuidv4(),
+            title: input.title.trim(),
+            description: input.description?.trim() ?? "",
+            status: input.status ?? "pending",
+            priority: input.priority ?? "medium",
+            ...(input.dueDate ? { dueDate: input.dueDate } : {}),
+            createdAt: now,
+            updatedAt: now
+        };
 
-    tasks.push(newTask);
+        tasks.push(newTask);
 
-    await writeTasks(tasks);
+        await writeTasks(tasks);
 
-    return newTask;
+        return newTask;
+    });
 }
 
 export async function updateTask(
     id: string,
     input: UpdateTaskInput
 ): Promise<Task | null> {
-    const tasks = await readTasks();
+    return withTasksLock(async () => {
+        const tasks = await readTasks();
 
-    const task = tasks.find((item) => item.id === id);
+        const task = tasks.find((item) => item.id === id);
 
-    if (!task) {
-        return null;
-    }
-
-    if (input.title !== undefined) {
-        task.title = input.title.trim();
-    }
-
-    if (input.description !== undefined) {
-        task.description = input.description.trim();
-    }
-
-    if (input.status !== undefined) {
-        task.status = input.status;
-    }
-
-    if (input.priority !== undefined) {
-        task.priority = input.priority;
-    }
-
-    if (input.dueDate !== undefined) {
-        if (input.dueDate === null) {
-            delete task.dueDate;
-        } else {
-            task.dueDate = input.dueDate;
+        if (!task) {
+            return null;
         }
-    }
 
-    task.updatedAt = new Date().toISOString();
+        if (input.title !== undefined) {
+            task.title = input.title.trim();
+        }
 
-    await writeTasks(tasks);
+        if (input.description !== undefined) {
+            task.description = input.description.trim();
+        }
 
-    return task;
+        if (input.status !== undefined) {
+            task.status = input.status;
+        }
+
+        if (input.priority !== undefined) {
+            task.priority = input.priority;
+        }
+
+        if (input.dueDate !== undefined) {
+            if (input.dueDate === null) {
+                delete task.dueDate;
+            } else {
+                task.dueDate = input.dueDate;
+            }
+        }
+
+        task.updatedAt = new Date().toISOString();
+
+        await writeTasks(tasks);
+
+        return task;
+    });
 }
 
 export async function updateTaskStatus(
@@ -160,19 +173,21 @@ export async function updateTaskStatus(
 }
 
 export async function deleteTask(id: string): Promise<boolean> {
-    const tasks = await readTasks();
+    return withTasksLock(async () => {
+        const tasks = await readTasks();
 
-    const index = tasks.findIndex((item) => item.id === id);
+        const index = tasks.findIndex((item) => item.id === id);
 
-    if (index === -1) {
-        return false;
-    }
+        if (index === -1) {
+            return false;
+        }
 
-    tasks.splice(index, 1);
+        tasks.splice(index, 1);
 
-    await writeTasks(tasks);
+        await writeTasks(tasks);
 
-    return true;
+        return true;
+    });
 }
 
 export async function getTaskStats(): Promise<TaskStats> {
