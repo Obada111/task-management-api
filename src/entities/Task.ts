@@ -25,8 +25,8 @@ export class TaskEntity {
   @Column({ type: "varchar", length: 20 })
   priority!: TaskPriority;
 
-  @Column({ type: "datetime", nullable: true })
-  dueDate!: Date | null;
+  @Column({ type: "date", nullable: true })
+  dueDate!: string | null;
 
   @CreateDateColumn({ type: "datetime" })
   createdAt!: Date;

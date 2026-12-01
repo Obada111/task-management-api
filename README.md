@@ -44,7 +44,8 @@ task-management-api/
 │   │   ├── error.middleware.ts
 │   │   └── validate.middleware.ts
 │   ├── migrations/
-│   │   └── 1794754007655-CreateTasksTable.ts
+│   │   ├── 1794754007655-CreateTasksTable.ts
+│   │   └── 1796129504228-ChangeDueDateToDate.ts
 │   ├── routes/
 │   │   ├── task.routes.ts
 │   │   └── web.routes.ts

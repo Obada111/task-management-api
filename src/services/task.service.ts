@@ -18,9 +18,7 @@ function toTask(entity: TaskEntity): Task {
         description: entity.description,
         status: entity.status,
         priority: entity.priority,
-        ...(entity.dueDate
-            ? { dueDate: entity.dueDate.toISOString().slice(0, 10) }
-            : {}),
+        ...(entity.dueDate ? { dueDate: entity.dueDate } : {}),
         createdAt: entity.createdAt.toISOString(),
         updatedAt: entity.updatedAt.toISOString()
     };
@@ -111,7 +109,7 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
         description: input.description?.trim() ?? "",
         status: input.status ?? "pending",
         priority: input.priority ?? "medium",
-        dueDate: input.dueDate ? new Date(input.dueDate) : null
+        dueDate: input.dueDate ?? null
     });
 
     const savedTask = await repository.save(task);
@@ -152,9 +150,7 @@ export async function updateTask(
         }
 
         if (input.dueDate !== undefined) {
-            task.dueDate = input.dueDate === null
-                ? null
-                : new Date(input.dueDate);
+            task.dueDate = input.dueDate;
         }
 
         const savedTask = await repository.save(task);
