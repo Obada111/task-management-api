@@ -73,7 +73,7 @@ export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
     } else if (sortBy === "title") {
         queryBuilder.orderBy("task.title", order);
     } else if (sortBy === "dueDate") {
-        queryBuilder.orderBy("task.dueDate IS NULL", order);
+        queryBuilder.orderBy("task.dueDate IS NULL", "ASC");
         queryBuilder.addOrderBy("task.dueDate", order);
     } else {
         queryBuilder.orderBy("task.createdAt", order);
