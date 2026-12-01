@@ -39,6 +39,10 @@ app.use(express.static(path.join(__dirname, "..", "public")));
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: false, limit: "16kb" }));
 
+app.get("/", (_req, res) => {
+    res.redirect("/tasks");
+});
+
 app.get("/health", (_req, res) => {
     res.status(200).json({
         success: true,

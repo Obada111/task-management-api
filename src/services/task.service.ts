@@ -121,42 +121,36 @@ export async function updateTask(
     id: string,
     input: UpdateTaskInput
 ): Promise<Task | null> {
-    return AppDataSource.transaction(async (manager) => {
-        const repository = manager.getRepository(TaskEntity);
+    const repository = AppDataSource.getRepository(TaskEntity);
+    const task = await repository.findOneBy({ id });
 
-        const task = await repository.findOne({
-            where: { id },
-            lock: { mode: "pessimistic_write" }
-        });
+    if (!task) {
+        return null;
+    }
 
-        if (!task) {
-            return null;
-        }
+    if (input.title !== undefined) {
+        task.title = input.title.trim();
+    }
 
-        if (input.title !== undefined) {
-            task.title = input.title.trim();
-        }
+    if (input.description !== undefined) {
+        task.description = input.description.trim();
+    }
 
-        if (input.description !== undefined) {
-            task.description = input.description.trim();
-        }
+    if (input.status !== undefined) {
+        task.status = input.status;
+    }
 
-        if (input.status !== undefined) {
-            task.status = input.status;
-        }
+    if (input.priority !== undefined) {
+        task.priority = input.priority;
+    }
 
-        if (input.priority !== undefined) {
-            task.priority = input.priority;
-        }
+    if (input.dueDate !== undefined) {
+        task.dueDate = input.dueDate;
+    }
 
-        if (input.dueDate !== undefined) {
-            task.dueDate = input.dueDate;
-        }
+    const savedTask = await repository.save(task);
 
-        const savedTask = await repository.save(task);
-
-        return toTask(savedTask);
-    });
+    return toTask(savedTask);
 }
 
 export async function updateTaskStatus(

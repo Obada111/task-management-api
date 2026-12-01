@@ -12,26 +12,26 @@ import {
 
 import { isValidUuid } from "../middlewares/validate.middleware";
 
-import type {
-    CreateTaskInput,
-    UpdateTaskInput,
-    TaskQuery,
-    TaskStatus
+import {
+    TASK_PRIORITIES,
+    TASK_STATUSES,
+    type CreateTaskInput,
+    type UpdateTaskInput,
+    type TaskQuery,
+    type TaskStatus
 } from "../types/task.types";
 
-const VALID_STATUSES = ["pending", "in-progress", "completed"];
-const VALID_PRIORITIES = ["low", "medium", "high"];
 const VALID_SORT_FIELDS = ["createdAt", "dueDate", "priority", "title"];
 const VALID_ORDERS = ["asc", "desc"];
 
 function parseTasksQuery(req: Request): { query?: TaskQuery; error?: string } {
     const { status, priority, search, sortBy, order, page, limit } = req.query;
 
-    if (status !== undefined && (typeof status !== "string" || !VALID_STATUSES.includes(status))) {
+    if (status !== undefined && (typeof status !== "string" || !(TASK_STATUSES as readonly string[]).includes(status))) {
         return { error: "Invalid status filter" };
     }
 
-    if (priority !== undefined && (typeof priority !== "string" || !VALID_PRIORITIES.includes(priority))) {
+    if (priority !== undefined && (typeof priority !== "string" || !(TASK_PRIORITIES as readonly string[]).includes(priority))) {
         return { error: "Invalid priority filter" };
     }
 
@@ -76,7 +76,7 @@ function parseTasksQuery(req: Request): { query?: TaskQuery; error?: string } {
     };
 }
 
-export async function createTaskController(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function createTask(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const input = req.body as CreateTaskInput;
         const task = await svcCreateTask(input);
@@ -90,7 +90,7 @@ export async function createTaskController(req: Request, res: Response, next: Ne
     }
 }
 
-export async function getAllTasksController(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getTasks(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const { query, error } = parseTasksQuery(req);
 
@@ -114,7 +114,7 @@ export async function getAllTasksController(req: Request, res: Response, next: N
     }
 }
 
-export async function getTaskByIdController(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getTaskById(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const id = String(req.params.id);
 
@@ -145,7 +145,7 @@ export async function getTaskByIdController(req: Request, res: Response, next: N
     }
 }
 
-export async function updateTaskController(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function updateTask(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const id = String(req.params.id);
 
@@ -177,7 +177,7 @@ export async function updateTaskController(req: Request, res: Response, next: Ne
     }
 }
 
-export async function updateTaskStatusController(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function updateTaskStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const id = String(req.params.id);
 
@@ -209,7 +209,7 @@ export async function updateTaskStatusController(req: Request, res: Response, ne
     }
 }
 
-export async function deleteTaskController(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function deleteTask(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const id = String(req.params.id);
 
@@ -240,7 +240,7 @@ export async function deleteTaskController(req: Request, res: Response, next: Ne
     }
 }
 
-export async function getTaskStatsController(_req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getTaskStats(_req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
         const stats = await svcGetTaskStats();
 
@@ -252,11 +252,3 @@ export async function getTaskStatsController(_req: Request, res: Response, next:
         next(error);
     }
 }
-
-export const getTasks = getAllTasksController;
-export const createTask = createTaskController;
-export const getTaskById = getTaskByIdController;
-export const updateTask = updateTaskController;
-export const updateTaskStatus = updateTaskStatusController;
-export const deleteTask = deleteTaskController;
-export const getTaskStats = getTaskStatsController;

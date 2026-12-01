@@ -22,10 +22,35 @@ export function notFoundHandler(req: Request, res: Response) {
 export function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
     console.error(err);
 
-    if (err instanceof SyntaxError && "status" in err && (err as { status?: number }).status === 400) {
+    if (res.headersSent) {
+        next(err);
+        return;
+    }
+
+    const status = "status" in err && typeof err.status === "number"
+        ? err.status
+        : undefined;
+
+    if (err instanceof SyntaxError && status === 400) {
         res.status(400).json({
             success: false,
             message: "Invalid JSON payload"
+        });
+        return;
+    }
+
+    if (status === 413) {
+        if (isWebRequest(req)) {
+            res.status(413).render("error", {
+                title: "Request Too Large",
+                message: "The submitted data is too large. Please shorten your input and try again."
+            });
+            return;
+        }
+
+        res.status(413).json({
+            success: false,
+            message: "Payload too large"
         });
         return;
     }

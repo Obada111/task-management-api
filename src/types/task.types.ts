@@ -1,11 +1,14 @@
-export type TaskStatus = "pending" | "in-progress" | "completed";
+export const TASK_STATUSES = ["pending", "in-progress", "completed"] as const;
+export const TASK_PRIORITIES = ["low", "medium", "high"] as const;
 
-export type TaskPriority = "low" | "medium" | "high";
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 
 export interface Task {
     id: string;
     title: string;
-    description?: string;
+    description: string;
     status: TaskStatus;
     priority: TaskPriority;
     dueDate?: string;
@@ -18,7 +21,7 @@ export interface CreateTaskInput {
     description?: string;
     status?: TaskStatus;
     priority?: TaskPriority;
-    dueDate?: string;
+    dueDate?: string | null;
 }
 
 export interface UpdateTaskInput {

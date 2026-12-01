@@ -44,7 +44,10 @@ function renderTaskNotFound(res: Response): void {
 
 export async function getTasksPage(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-        const page = Math.max(1, Number(req.query.page) || 1);
+        const parsedPage = Number(req.query.page);
+        const page = Number.isFinite(parsedPage)
+            ? Math.max(1, Math.floor(parsedPage))
+            : 1;
 
         const result = await getAllTasks({ page, limit: 10 });
 

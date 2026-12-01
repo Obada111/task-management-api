@@ -1,8 +1,4 @@
-/* ==========================================================================
-   1. Design Tokens (CSS Variables)
-   ========================================================================== */
 :root {
-    /* Colors */
     --color-bg: #f8fafc;
     --color-surface: #ffffff;
     --color-surface-subtle: #f1f5f9;
@@ -16,33 +12,42 @@
     --color-primary: #4f46e5;
     --color-primary-hover: #4338ca;
     --color-primary-soft: #eef2ff;
+    --color-primary-soft-hover: #e0e7ff;
 
     --color-danger: #dc2626;
     --color-danger-soft: #fef2f2;
     --color-danger-border: #fecaca;
 
-    /* Typography */
+    --color-status-pending-bg: #fffbeb;
+    --color-status-pending-text: #92400e;
+    --color-status-pending-border: #fde68a;
+
+    --color-status-progress-bg: #eff6ff;
+    --color-status-progress-text: #1d4ed8;
+    --color-status-progress-border: #bfdbfe;
+
+    --color-status-completed-bg: #ecfdf5;
+    --color-status-completed-text: #047857;
+    --color-status-completed-border: #a7f3d0;
+
     --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-    /* Spacing */
     --space-xs: 0.25rem;
     --space-sm: 0.5rem;
     --space-md: 1rem;
     --space-lg: 1.5rem;
     --space-xl: 2rem;
 
-    /* Radii & Shadows */
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 12px;
-    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
-    --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.2);
+
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.18);
+    --container-max: 960px;
 }
 
-/* ==========================================================================
-   2. Base & Reset
-   ========================================================================== */
 *,
 *::before,
 *::after {
@@ -53,7 +58,7 @@ body {
     margin: 0;
     min-height: 100vh;
     font-family: var(--font-sans);
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.6;
     color: var(--color-text-body);
     background-color: var(--color-bg);
@@ -78,9 +83,7 @@ textarea:focus-visible {
     box-shadow: var(--focus-ring);
 }
 
-/* ==========================================================================
-   3. Top Navigation
-   ========================================================================== */
+/* Top navigation */
 nav {
     position: sticky;
     top: 0;
@@ -89,18 +92,17 @@ nav {
     align-items: center;
     justify-content: space-between;
     gap: var(--space-md);
-    padding: 0.85rem var(--space-xl);
+    padding: 0.85rem max(1.5rem, calc((100% - var(--container-max)) / 2));
     background-color: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
 }
 
 nav h2 {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     font-weight: 700;
     color: var(--color-text);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
 }
 
 nav ul {
@@ -116,7 +118,7 @@ nav a {
     display: inline-block;
     padding: 0.45rem 0.9rem;
     border-radius: var(--radius-sm);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-text-body);
     transition: background-color 0.15s ease, color 0.15s ease;
@@ -131,6 +133,7 @@ nav a:hover {
 nav ul li:last-child a {
     background-color: var(--color-primary);
     color: #ffffff;
+    box-shadow: var(--shadow-xs);
 }
 
 nav ul li:last-child a:hover {
@@ -138,26 +141,25 @@ nav ul li:last-child a:hover {
     color: #ffffff;
 }
 
-/* ==========================================================================
-   4. Main Container & Page Headings
-   ========================================================================== */
+/* Main content container */
 main {
     width: calc(100% - 2rem);
-    max-width: 960px;
+    max-width: var(--container-max);
     margin: var(--space-xl) auto 3rem;
     padding: var(--space-xl);
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-sm);
 }
 
 main > h1 {
     margin: 0 0 var(--space-lg);
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.9rem;
     border-bottom: 1px solid var(--color-border);
-    font-size: 1.65rem;
+    font-size: 1.5rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1.3;
     color: var(--color-text);
     overflow-wrap: anywhere;
@@ -167,26 +169,30 @@ main p {
     margin: 0 0 var(--space-md);
 }
 
-/* "Create a new task" primary action button on the tasks list page */
+/* Primary action on task list page */
+main > h1 + p:has(> a[href="/tasks/new"]) {
+    margin-bottom: var(--space-lg);
+}
+
 main > h1 + p > a[href="/tasks/new"] {
     display: inline-block;
-    padding: 0.55rem 1.1rem;
+    padding: 0.55rem 1.05rem;
     border-radius: var(--radius-sm);
     background-color: var(--color-primary);
     color: #ffffff;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    transition: background-color 0.15s ease;
+    box-shadow: var(--shadow-xs);
+    transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 main > h1 + p > a[href="/tasks/new"]:hover {
     background-color: var(--color-primary-hover);
     text-decoration: none;
+    transform: translateY(-1px);
 }
 
-/* ==========================================================================
-   5. Buttons & Form Controls
-   ========================================================================== */
+/* Buttons & form controls */
 button,
 input,
 select,
@@ -195,15 +201,16 @@ textarea {
 }
 
 button[type="submit"] {
-    padding: 0.6rem 1.2rem;
+    padding: 0.58rem 1.15rem;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background-color: var(--color-primary);
     color: #ffffff;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    box-shadow: var(--shadow-xs);
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 button[type="submit"]:hover {
@@ -214,12 +221,14 @@ input,
 select,
 textarea {
     width: 100%;
-    padding: 0.6rem 0.75rem;
+    padding: 0.58rem 0.78rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-sm);
     background-color: var(--color-surface);
     color: var(--color-text);
-    font-size: 0.95rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    box-shadow: var(--shadow-xs);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -238,18 +247,19 @@ textarea:focus {
 }
 
 textarea {
-    min-height: 110px;
+    min-height: 120px;
     resize: vertical;
 }
 
-/* ==========================================================================
-   6. Tasks Table
-   ========================================================================== */
+/* Task list table */
 table {
     width: 100%;
-    border-collapse: collapse;
-    border: 0;
-    font-size: 0.95rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-size: 0.9375rem;
 }
 
 th,
@@ -260,7 +270,7 @@ td {
 }
 
 thead th {
-    padding: 0.75rem 0.9rem;
+    padding: 0.75rem 1rem;
     background-color: var(--color-surface-subtle);
     border-bottom: 1px solid var(--color-border);
     color: var(--color-text-muted);
@@ -271,9 +281,13 @@ thead th {
 }
 
 tbody td {
-    padding: 0.85rem 0.9rem;
+    padding: 0.9rem 1rem;
     border-bottom: 1px solid var(--color-border);
     overflow-wrap: anywhere;
+}
+
+tbody tr {
+    transition: background-color 0.12s ease;
 }
 
 tbody tr:last-child td {
@@ -291,17 +305,67 @@ tbody td:first-child a {
 
 tbody td:first-child a:hover {
     color: var(--color-primary);
+    text-decoration: none;
 }
 
 tbody td:nth-child(2),
 tbody td:nth-child(3) {
+    font-size: 0.875rem;
     font-weight: 500;
     text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    width: fit-content;
+    justify-self: start;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface-subtle);
+    color: var(--color-text-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    flex-shrink: 0;
+}
+
+.status-pending {
+    background-color: var(--color-status-pending-bg);
+    color: var(--color-status-pending-text);
+    border-color: var(--color-status-pending-border);
+}
+
+.status-in-progress {
+    background-color: var(--color-status-progress-bg);
+    color: var(--color-status-progress-text);
+    border-color: var(--color-status-progress-border);
+}
+
+.status-completed {
+    background-color: var(--color-status-completed-bg);
+    color: var(--color-status-completed-text);
+    border-color: var(--color-status-completed-border);
 }
 
 tbody td:nth-child(4) {
     color: var(--color-text-muted);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 tbody td:nth-child(5) {
@@ -310,16 +374,18 @@ tbody td:nth-child(5) {
 
 tbody td:nth-child(5) > a {
     display: inline-block;
-    padding: 0.3rem 0.7rem;
+    padding: 0.34rem 0.72rem;
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background-color: var(--color-primary-soft);
     color: var(--color-primary);
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
     font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 tbody td:nth-child(5) > a:hover {
-    background-color: #e0e7ff;
+    background-color: var(--color-primary-soft-hover);
     text-decoration: none;
 }
 
@@ -328,127 +394,37 @@ tbody td form {
 }
 
 tbody td:nth-child(5) form button[type="submit"] {
-    margin-left: 0.35rem;
-    padding: 0.3rem 0.7rem;
+    margin-left: 0.4rem;
+    padding: 0.34rem 0.72rem;
     border-color: var(--color-danger-border);
     background-color: var(--color-surface);
     color: var(--color-danger);
-    font-size: 0.8rem;
+    font-size: 0.8125rem;
+    box-shadow: none;
 }
 
 tbody td:nth-child(5) form button[type="submit"]:hover {
     background-color: var(--color-danger-soft);
 }
 
-/* ==========================================================================
-   7. Create & Edit Forms
-   ========================================================================== */
-main > form[action="/tasks"],
-main > form[action$="/edit"] {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem var(--space-lg);
-    padding: var(--space-lg);
-    border: 1px solid var(--color-border);
+/* Empty state on task list */
+main > h1 + p:has(> a[href="/tasks/new"]) + p:last-child {
+    margin: 0;
+    padding: 2.5rem 1.5rem;
+    border: 1px dashed var(--color-border-strong);
     border-radius: var(--radius-md);
     background-color: var(--color-bg);
+    color: var(--color-text-muted);
+    text-align: center;
+    font-size: 0.95rem;
 }
 
-main > form[action="/tasks"] > p,
-main > form[action$="/edit"] > p {
-    margin: 0;
-}
-
-/* Title and Description span both columns */
-main > form[action="/tasks"] > p:first-child,
-main > form[action="/tasks"] > p:nth-child(2),
-main > form[action$="/edit"] > p:first-child,
-main > form[action$="/edit"] > p:nth-child(2) {
-    grid-column: 1 / -1;
-}
-
-main > form[action="/tasks"] label,
-main > form[action$="/edit"] label {
-    display: block;
-    margin-bottom: 0.35rem;
-    color: var(--color-text);
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-main > form[action="/tasks"] br,
-main > form[action$="/edit"] br {
-    display: none;
-}
-
-main > form[action="/tasks"] > button[type="submit"],
-main > form[action$="/edit"] > button[type="submit"] {
-    grid-column: 2;
-    justify-self: start;
-    align-self: end;
-}
-
-/* Validation error banner above forms */
-main > h1 + p:has(+ form) {
-    padding: 0.8rem 1rem;
-    border: 1px solid var(--color-danger-border);
-    border-left: 4px solid var(--color-danger);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-danger-soft);
-    color: var(--color-danger);
-    font-size: 0.92rem;
-}
-
-/* ==========================================================================
-   8. Task Details Page
-   ========================================================================== */
-main > p > strong {
-    color: var(--color-text);
-}
-
-main > p:has(> a[href$="/edit"]) {
-    display: inline-block;
-    margin: var(--space-sm) var(--space-sm) 0 0;
-}
-
-main > p:has(> a[href$="/edit"]) > a {
-    display: inline-block;
-    padding: 0.55rem 1.1rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-sm);
-    background-color: var(--color-surface);
-    color: var(--color-text);
-    font-size: 0.9rem;
-    font-weight: 600;
-}
-
-main > p:has(> a[href$="/edit"]) > a:hover {
-    background-color: var(--color-surface-subtle);
-    text-decoration: none;
-}
-
-main > form[action$="/delete"] {
-    display: inline-block;
-    margin: var(--space-sm) 0 0;
-}
-
-main > form[action$="/delete"] button[type="submit"] {
-    border-color: var(--color-danger-border);
-    background-color: var(--color-surface);
-    color: var(--color-danger);
-}
-
-main > form[action$="/delete"] button[type="submit"]:hover {
-    background-color: var(--color-danger-soft);
-}
-
-/* ==========================================================================
-   9. Pagination, Empty State & Footer Links
-   ========================================================================== */
+/* Pagination */
 table + p {
     margin: var(--space-lg) 0 var(--space-sm);
     color: var(--color-text-muted);
     font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
     text-align: center;
 }
 
@@ -461,13 +437,15 @@ table + p + p {
 
 table + p + p a {
     display: inline-block;
-    padding: 0.45rem 1rem;
+    padding: 0.45rem 0.95rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-sm);
     background-color: var(--color-surface);
     color: var(--color-text-body);
     font-size: 0.875rem;
     font-weight: 600;
+    box-shadow: var(--shadow-xs);
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 table + p + p a:hover {
@@ -477,27 +455,144 @@ table + p + p a:hover {
     text-decoration: none;
 }
 
-/* Footer navigation links ("Back to all tasks") */
-main > p:last-child:has(> a[href="/tasks"]) {
+/* Create and edit task forms */
+main > form[action="/tasks"],
+main > form[action$="/edit"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem var(--space-lg);
+}
+
+main > form[action="/tasks"] > p,
+main > form[action$="/edit"] > p {
+    margin: 0;
+}
+
+main > form[action="/tasks"] > p:first-child,
+main > form[action="/tasks"] > p:nth-child(2),
+main > form[action$="/edit"] > p:first-child,
+main > form[action$="/edit"] > p:nth-child(2) {
+    grid-column: 1 / -1;
+}
+
+main > form[action="/tasks"] label,
+main > form[action$="/edit"] label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--color-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+main > form[action="/tasks"] br,
+main > form[action$="/edit"] br {
+    display: none;
+}
+
+main > form[action="/tasks"] > button[type="submit"],
+main > form[action$="/edit"] > button[type="submit"] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: var(--space-xs);
+}
+
+/* Validation alert above forms */
+main > h1 + p:has(+ form) {
+    margin-bottom: var(--space-lg);
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--color-danger-border);
+    border-left: 4px solid var(--color-danger);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-danger-soft);
+    color: var(--color-danger);
+    font-size: 0.9rem;
+}
+
+/* Task detail page */
+main:has(> form[action$="/delete"]) > p:has(> strong) {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+}
+
+main:has(> form[action$="/delete"]) > p:has(> strong) > strong {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+main:has(> form[action$="/delete"]) > p:has(> strong) em {
+    color: var(--color-text-muted);
+    font-style: normal;
+}
+
+main > p:has(> a[href$="/edit"]) {
+    display: inline-block;
+    margin: var(--space-lg) var(--space-sm) 0 0;
+}
+
+main > p:has(> a[href$="/edit"]) > a {
+    display: inline-block;
+    padding: 0.55rem 1.05rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+main > p:has(> a[href$="/edit"]) > a:hover {
+    background-color: var(--color-surface-subtle);
+    border-color: var(--color-text-muted);
+    text-decoration: none;
+}
+
+main > form[action$="/delete"] {
+    display: inline-block;
     margin: var(--space-lg) 0 0;
+}
+
+main > form[action$="/delete"] button[type="submit"] {
+    border-color: var(--color-danger-border);
+    background-color: var(--color-surface);
+    color: var(--color-danger);
+    box-shadow: var(--shadow-xs);
+}
+
+main > form[action$="/delete"] button[type="submit"]:hover {
+    background-color: var(--color-danger-soft);
+}
+
+/* Footer navigation link on detail, form, and error pages */
+main > p:last-child:has(> a[href="/tasks"]) {
+    margin: var(--space-xl) 0 0;
     padding-top: var(--space-md);
     border-top: 1px solid var(--color-border);
     color: var(--color-border-strong);
-    font-size: 0.9rem;
+    font-size: 0.875rem;
 }
 
 main > p:last-child:has(> a[href="/tasks"]) a {
     color: var(--color-text-muted);
     font-weight: 500;
+    transition: color 0.15s ease;
 }
 
 main > p:last-child:has(> a[href="/tasks"]) a:hover {
     color: var(--color-primary);
 }
 
-/* ==========================================================================
-   10. Responsive Design (Tablet & Mobile)
-   ========================================================================== */
+/* Tablet & mobile table layout */
 @media (max-width: 768px) {
     table,
     thead,
@@ -506,6 +601,12 @@ main > p:last-child:has(> a[href="/tasks"]) a:hover {
     th,
     td {
         display: block;
+    }
+
+    table {
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
     }
 
     thead {
@@ -518,6 +619,7 @@ main > p:last-child:has(> a[href="/tasks"]) a:hover {
         border: 1px solid var(--color-border);
         border-radius: var(--radius-md);
         background-color: var(--color-surface);
+        box-shadow: var(--shadow-xs);
     }
 
     tbody tr:last-child {
@@ -529,16 +631,36 @@ main > p:last-child:has(> a[href="/tasks"]) a:hover {
         align-items: center;
         justify-content: space-between;
         gap: var(--space-md);
-        padding: 0.4rem 0;
+        padding: 0.45rem 0;
         border-bottom: 0;
         text-align: right;
     }
 
+    tbody td:first-child {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-xs);
+        margin-bottom: 0.35rem;
+        padding-top: 0;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px solid var(--color-border);
+        text-align: left;
+    }
+
+    tbody td:nth-child(2),
+    tbody td:nth-child(3),
+    tbody td:nth-child(4),
+    tbody td:nth-child(5) {
+        white-space: normal;
+    }
+
     tbody td::before {
         color: var(--color-text-muted);
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         font-weight: 700;
+        letter-spacing: 0.05em;
         text-transform: uppercase;
+        flex-shrink: 0;
     }
 
     tbody td:nth-child(1)::before { content: "Title"; }
@@ -546,13 +668,19 @@ main > p:last-child:has(> a[href="/tasks"]) a:hover {
     tbody td:nth-child(3)::before { content: "Priority"; }
     tbody td:nth-child(4)::before { content: "Due date"; }
     tbody td:nth-child(5)::before { content: "Actions"; }
+
+    tbody td:nth-child(5) > a,
+    tbody td:nth-child(5) form button[type="submit"] {
+        padding: 0.42rem 0.8rem;
+    }
 }
 
+/* Mobile layout */
 @media (max-width: 640px) {
     nav {
         flex-direction: column;
         align-items: stretch;
-        padding: var(--space-md);
+        padding: 0.85rem var(--space-md);
     }
 
     nav h2 {
@@ -566,18 +694,54 @@ main > p:last-child:has(> a[href="/tasks"]) a:hover {
     main {
         width: calc(100% - 1rem);
         margin: var(--space-md) auto var(--space-xl);
-        padding: var(--space-md);
+        padding: var(--space-lg) var(--space-md);
+    }
+
+    main > h1 {
+        font-size: 1.35rem;
+    }
+
+    main > h1 + p > a[href="/tasks/new"] {
+        display: block;
+        text-align: center;
     }
 
     main > form[action="/tasks"],
     main > form[action$="/edit"] {
         grid-template-columns: 1fr;
-        padding: var(--space-md);
+        gap: var(--space-md);
     }
 
     main > form[action="/tasks"] > button[type="submit"],
     main > form[action$="/edit"] > button[type="submit"] {
-        grid-column: 1;
         justify-self: stretch;
+        width: 100%;
+    }
+
+    main:has(> form[action$="/delete"]) > p:has(> strong) {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+    }
+
+    main > p:has(> a[href$="/edit"]),
+    main > p:has(> a[href$="/edit"]) > a,
+    main > form[action$="/delete"],
+    main > form[action$="/delete"] button[type="submit"] {
+        display: block;
+        width: 100%;
+        text-align: center;
+        margin-right: 0;
+    }
+
+    main > form[action$="/delete"] {
+        margin-top: var(--space-sm);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
     }
 }

@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { TASK_PRIORITIES, TASK_STATUSES } from "../types/task.types";
 
 const ALLOWED_TASK_FIELDS = [
     "title",
@@ -81,13 +82,13 @@ export function getTaskValidationError(body: unknown, method: string): string | 
     }
 
     if (status !== undefined) {
-        if (typeof status !== "string" || !["pending", "in-progress", "completed"].includes(status)) {
+        if (typeof status !== "string" || !(TASK_STATUSES as readonly string[]).includes(status)) {
             return "Invalid status";
         }
     }
 
     if (priority !== undefined) {
-        if (typeof priority !== "string" || !["low", "medium", "high"].includes(priority)) {
+        if (typeof priority !== "string" || !(TASK_PRIORITIES as readonly string[]).includes(priority)) {
             return "Invalid priority";
         }
     }
