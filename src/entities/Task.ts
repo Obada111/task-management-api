@@ -4,9 +4,12 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from "typeorm";
 
 import type { TaskStatus, TaskPriority } from "../types/task.types";
+import { UserEntity } from "./User";
 
 @Entity("tasks")
 export class TaskEntity {
@@ -27,6 +30,16 @@ export class TaskEntity {
 
   @Column({ type: "date", nullable: true })
   dueDate!: string | null;
+
+  @Column({ type: "varchar", length: 36, nullable: true })
+  userId!: string | null;
+
+  @ManyToOne(() => UserEntity, (user) => user.tasks, {
+    onDelete: "CASCADE",
+    nullable: true,
+  })
+  @JoinColumn({ name: "userId" })
+  user!: UserEntity | null;
 
   @CreateDateColumn({ type: "datetime" })
   createdAt!: Date;

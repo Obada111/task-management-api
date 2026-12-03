@@ -1,0 +1,60 @@
+<section class="auth-page">
+    <h1>Sign in</h1>
+    <p class="auth-subtitle">Sign in to manage your tasks.</p>
+
+    <div
+        id="login-message"
+        class="auth-message{{#if registered}} is-visible auth-message--success{{/if}}"
+        role="status"
+        aria-live="polite"
+    >{{#if registered}}Account created successfully. Sign in below.{{/if}}</div>
+
+    <noscript>
+        <p class="auth-message is-visible auth-message--error">
+            JavaScript is required to sign in.
+        </p>
+    </noscript>
+
+    <form id="login-form" class="auth-form" data-next="{{next}}" novalidate>
+        <div class="auth-field">
+            <label for="email">Email</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                autocomplete="email"
+                maxlength="255"
+                value="{{email}}"
+                {{#unless email}}autofocus{{/unless}}
+                required
+            >
+        </div>
+
+        <div class="auth-field">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                autocomplete="current-password"
+                minlength="8"
+                maxlength="72"
+                aria-describedby="login-password-hint"
+                {{#if email}}autofocus{{/if}}
+                required
+            >
+            <p class="auth-field-hint" id="login-password-hint">
+                Use at least 8 characters, up to 72 bytes.
+            </p>
+        </div>
+
+        <button type="submit" id="login-submit">Sign in</button>
+    </form>
+
+    <p class="auth-hint">
+        Don't have an account?
+        <a href="/register{{#if nextQuery}}?next={{nextQuery}}{{/if}}">Create one</a>.
+    </p>
+</section>
+
+<script src="/js/login.js" defer></script>

@@ -1,0 +1,65 @@
+<section class="auth-page">
+    <h1>Create account</h1>
+    <p class="auth-subtitle">Create an account to start managing tasks.</p>
+
+    <div id="register-message" class="auth-message" role="status" aria-live="polite"></div>
+
+    <noscript>
+        <p class="auth-message is-visible auth-message--error">
+            JavaScript is required to create an account.
+        </p>
+    </noscript>
+
+    <form id="register-form" class="auth-form" data-next="{{next}}" novalidate>
+        <div class="auth-field">
+            <label for="register-name">Name</label>
+            <input
+                type="text"
+                id="register-name"
+                name="name"
+                autocomplete="name"
+                maxlength="100"
+                autofocus
+                required
+            >
+        </div>
+
+        <div class="auth-field">
+            <label for="register-email">Email</label>
+            <input
+                type="email"
+                id="register-email"
+                name="email"
+                autocomplete="email"
+                maxlength="255"
+                required
+            >
+        </div>
+
+        <div class="auth-field">
+            <label for="register-password">Password</label>
+            <input
+                type="password"
+                id="register-password"
+                name="password"
+                autocomplete="new-password"
+                minlength="8"
+                maxlength="72"
+                aria-describedby="register-password-hint"
+                required
+            >
+            <p class="auth-field-hint" id="register-password-hint">
+                Use at least 8 characters, up to 72 bytes.
+            </p>
+        </div>
+
+        <button type="submit" id="register-submit">Create account</button>
+    </form>
+
+    <p class="auth-hint">
+        Already have an account?
+        <a href="/login{{#if nextQuery}}?next={{nextQuery}}{{/if}}">Sign in</a>.
+    </p>
+</section>
+
+<script src="/js/register.js" defer></script>

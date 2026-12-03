@@ -24,7 +24,7 @@ function toTask(entity: TaskEntity): Task {
     };
 }
 
-export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
+export async function getAllTasks(userId: string, query: TaskQuery): Promise<TaskListResult> {
     const repository = AppDataSource.getRepository(TaskEntity);
 
     const rawPage = query.page;
@@ -41,6 +41,8 @@ export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
     const order = query.order === "asc" ? "ASC" : "DESC";
 
     const queryBuilder = repository.createQueryBuilder("task");
+
+    queryBuilder.where("task.userId = :userId", { userId });
 
     if (query.status) {
         queryBuilder.andWhere("task.status = :status", {
@@ -93,15 +95,15 @@ export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
     };
 }
 
-export async function getTaskById(id: string): Promise<Task | null> {
+export async function getTaskById(userId: string, id: string): Promise<Task | null> {
     const repository = AppDataSource.getRepository(TaskEntity);
 
-    const task = await repository.findOneBy({ id });
+    const task = await repository.findOneBy({ id, userId });
 
     return task ? toTask(task) : null;
 }
 
-export async function createTask(input: CreateTaskInput): Promise<Task> {
+export async function createTask(userId: string, input: CreateTaskInput): Promise<Task> {
     const repository = AppDataSource.getRepository(TaskEntity);
 
     const task = repository.create({
@@ -109,7 +111,8 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
         description: input.description?.trim() ?? "",
         status: input.status ?? "pending",
         priority: input.priority ?? "medium",
-        dueDate: input.dueDate ?? null
+        dueDate: input.dueDate ?? null,
+        userId
     });
 
     const savedTask = await repository.save(task);
@@ -118,11 +121,12 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
 }
 
 export async function updateTask(
+    userId: string,
     id: string,
     input: UpdateTaskInput
 ): Promise<Task | null> {
     const repository = AppDataSource.getRepository(TaskEntity);
-    const task = await repository.findOneBy({ id });
+    const task = await repository.findOneBy({ id, userId });
 
     if (!task) {
         return null;
@@ -154,35 +158,38 @@ export async function updateTask(
 }
 
 export async function updateTaskStatus(
+    userId: string,
     id: string,
     status: Task["status"]
 ): Promise<Task | null> {
-    return updateTask(id, { status });
+    return updateTask(userId, id, { status });
 }
 
-export async function deleteTask(id: string): Promise<boolean> {
+export async function deleteTask(userId: string, id: string): Promise<boolean> {
     const repository = AppDataSource.getRepository(TaskEntity);
 
-    const result = await repository.delete({ id });
+    const result = await repository.delete({ id, userId });
 
     return (result.affected ?? 0) > 0;
 }
 
-export async function getTaskStats(): Promise<TaskStats> {
+export async function getTaskStats(userId: string): Promise<TaskStats> {
     const repository = AppDataSource.getRepository(TaskEntity);
 
     const [total, statusRows, priorityRows] = await Promise.all([
-        repository.count(),
+        repository.count({ where: { userId } }),
         repository
             .createQueryBuilder("task")
             .select("task.status", "status")
             .addSelect("COUNT(*)", "count")
+            .where("task.userId = :userId", { userId })
             .groupBy("task.status")
             .getRawMany<{ status: Task["status"]; count: string }>(),
         repository
             .createQueryBuilder("task")
             .select("task.priority", "priority")
             .addSelect("COUNT(*)", "count")
+            .where("task.userId = :userId", { userId })
             .groupBy("task.priority")
             .getRawMany<{ priority: Task["priority"]; count: string }>()
     ]);

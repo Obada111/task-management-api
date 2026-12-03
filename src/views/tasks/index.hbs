@@ -5,7 +5,7 @@
 </p>
 
 {{#if tasks.length}}
-    <table border="1" cellpadding="8" cellspacing="0">
+    <table>
         <thead>
             <tr>
                 <th>Title</th>
@@ -21,11 +21,13 @@
                     <td>
                         <a href="/tasks/{{id}}">{{title}}</a>
                     </td>
-                    <td><span class="status-badge status-{{status}}">{{status}}</span></td>
+                    <td>
+                        <span class="status-badge status-{{status}}">{{status}}</span>
+                    </td>
                     <td>{{priority}}</td>
                     <td>
                         {{#if dueDate}}
-                            {{dueDate}}
+                            {{formatDate dueDate}}
                         {{else}}
                             No due date
                         {{/if}}
@@ -33,7 +35,7 @@
                     <td>
                         <a href="/tasks/{{id}}/edit">Edit</a>
 
-                        <form action="/tasks/{{id}}/delete" method="POST" onsubmit="return confirm('Delete this task?');">
+                        <form action="/tasks/{{id}}/delete" method="POST">
                             <button type="submit">Delete</button>
                         </form>
                     </td>

@@ -22,7 +22,7 @@
 <p>
     <strong>Due date:</strong>
     {{#if task.dueDate}}
-        {{task.dueDate}}
+        {{formatDate task.dueDate}}
     {{else}}
         No due date
     {{/if}}
@@ -30,19 +30,19 @@
 
 <p>
     <strong>Created:</strong>
-    {{task.createdAt}}
+    {{formatDate task.createdAt}}
 </p>
 
 <p>
     <strong>Updated:</strong>
-    {{task.updatedAt}}
+    {{formatDate task.updatedAt}}
 </p>
 
 <p>
     <a href="/tasks/{{task.id}}/edit">Edit this task</a>
 </p>
 
-<form action="/tasks/{{task.id}}/delete" method="POST" onsubmit="return confirm('Delete this task?');">
+<form action="/tasks/{{task.id}}/delete" method="POST">
     <button type="submit">Delete this task</button>
 </form>
 

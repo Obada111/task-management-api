@@ -105,6 +105,20 @@ nav h2 {
     letter-spacing: -0.02em;
 }
 
+nav h2 a {
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+}
+
+nav h2 a:hover {
+    background-color: transparent;
+    color: var(--color-primary);
+    text-decoration: none;
+}
+
 nav ul {
     display: flex;
     align-items: center;
@@ -139,6 +153,42 @@ nav ul li:last-child a {
 nav ul li:last-child a:hover {
     background-color: var(--color-primary-hover);
     color: #ffffff;
+}
+
+nav form {
+    margin: 0;
+}
+
+nav button {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    color: var(--color-text-body);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: normal;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+nav button:hover {
+    background-color: var(--color-surface-subtle);
+    border-color: var(--color-border);
+    color: var(--color-text);
+}
+
+nav .nav-user {
+    max-width: 18rem;
+    padding: 0 0.35rem;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Main content container */
@@ -215,6 +265,11 @@ button[type="submit"] {
 
 button[type="submit"]:hover {
     background-color: var(--color-primary-hover);
+}
+
+button[type="submit"]:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }
 
 input,
@@ -592,6 +647,95 @@ main > p:last-child:has(> a[href="/tasks"]) a:hover {
     color: var(--color-primary);
 }
 
+/* Authentication page */
+.auth-page {
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.auth-page h1 {
+    margin: 0 0 var(--space-sm);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+}
+
+.auth-subtitle {
+    margin: 0 0 var(--space-lg);
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+}
+
+.auth-form {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.auth-field label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: var(--color-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.auth-field-hint {
+    margin: 0.35rem 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+.auth-form button[type="submit"] {
+    width: 100%;
+    margin-top: var(--space-xs);
+}
+
+.auth-form button[type="submit"]:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+.auth-message {
+    display: none;
+    margin-bottom: var(--space-md);
+    padding: 0.75rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.auth-message.is-visible {
+    display: block;
+}
+
+.auth-message--error {
+    border-color: var(--color-danger-border);
+    background-color: var(--color-danger-soft);
+    color: var(--color-danger);
+}
+
+.auth-message--success {
+    border-color: var(--color-status-completed-border);
+    background-color: var(--color-status-completed-bg);
+    color: var(--color-status-completed-text);
+}
+
+.auth-hint {
+    margin: var(--space-lg) 0 0;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.auth-hint a {
+    font-weight: 600;
+}
+
 /* Tablet & mobile table layout */
 @media (max-width: 768px) {
     table,
@@ -688,7 +832,14 @@ main > p:last-child:has(> a[href="/tasks"]) a:hover {
     }
 
     nav ul {
+        flex-wrap: wrap;
         justify-content: center;
+    }
+
+    nav .nav-user {
+        width: 100%;
+        max-width: 100%;
+        text-align: center;
     }
 
     main {
