@@ -1,36 +1,63 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from "typeorm";
+import { randomUUID } from 'node:crypto';
+import { model, Schema } from 'mongoose';
 
-import type { TaskStatus, TaskPriority } from "../types/task.types";
+import { TASK_PRIORITIES, TASK_STATUSES } from '../types/task.types';
 
-@Entity("tasks")
-export class TaskEntity {
-  @PrimaryGeneratedColumn("uuid")
-  id!: string;
-
-  @Column({ type: "varchar", length: 255 })
-  title!: string;
-
-  @Column({ type: "text" })
-  description!: string;
-
-  @Column({ type: "varchar", length: 20 })
-  status!: TaskStatus;
-
-  @Column({ type: "varchar", length: 20 })
-  priority!: TaskPriority;
-
-  @Column({ type: "date", nullable: true })
-  dueDate!: string | null;
-
-  @CreateDateColumn({ type: "datetime" })
-  createdAt!: Date;
-
-  @UpdateDateColumn({ type: "datetime" })
-  updatedAt!: Date;
+export interface TaskRecord {
+  id: string;
+  userId: string | null;
+  title: string;
+  description: string;
+  status: (typeof TASK_STATUSES)[number];
+  priority: (typeof TASK_PRIORITIES)[number];
+  dueDate: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
+
+const taskSchema = new Schema<TaskRecord>(
+  {
+    userId: {
+      type: String,
+      default: null,
+      index: true,
+    },
+    id: {
+      type: String,
+      required: true,
+      unique: true,
+      default: () => randomUUID(),
+    },
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 120,
+    },
+    description: {
+      type: String,
+      default: '',
+      maxlength: 1000,
+    },
+    status: {
+      type: String,
+      enum: TASK_STATUSES,
+      default: 'pending',
+    },
+    priority: {
+      type: String,
+      enum: TASK_PRIORITIES,
+      default: 'medium',
+    },
+    dueDate: {
+      type: Date,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+    id: false,
+  },
+);
+
+export const TaskModel = model<TaskRecord>('Task', taskSchema);

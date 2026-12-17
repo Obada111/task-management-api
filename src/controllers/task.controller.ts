@@ -24,6 +24,20 @@ import {
 const VALID_SORT_FIELDS = ["createdAt", "dueDate", "priority", "title"];
 const VALID_ORDERS = ["asc", "desc"];
 
+function getUserIdOrRespond(req: Request, res: Response): string | null {
+    const userId = req.user?.id;
+
+    if (!userId) {
+        res.status(401).json({
+            success: false,
+            message: "Authentication required"
+        });
+        return null;
+    }
+
+    return userId;
+}
+
 function parseTasksQuery(req: Request): { query?: TaskQuery; error?: string } {
     const { status, priority, search, sortBy, order, page, limit } = req.query;
 
@@ -78,8 +92,13 @@ function parseTasksQuery(req: Request): { query?: TaskQuery; error?: string } {
 
 export async function createTask(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+        const userId = getUserIdOrRespond(req, res);
+        if (!userId) {
+            return;
+        }
+
         const input = req.body as CreateTaskInput;
-        const task = await svcCreateTask(input);
+        const task = await svcCreateTask(userId, input);
 
         res.status(201).json({
             success: true,
@@ -92,6 +111,11 @@ export async function createTask(req: Request, res: Response, next: NextFunction
 
 export async function getTasks(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+        const userId = getUserIdOrRespond(req, res);
+        if (!userId) {
+            return;
+        }
+
         const { query, error } = parseTasksQuery(req);
 
         if (error || !query) {
@@ -102,7 +126,7 @@ export async function getTasks(req: Request, res: Response, next: NextFunction):
             return;
         }
 
-        const result = await svcGetAllTasks(query);
+        const result = await svcGetAllTasks(userId, query);
 
         res.status(200).json({
             success: true,
@@ -116,6 +140,11 @@ export async function getTasks(req: Request, res: Response, next: NextFunction):
 
 export async function getTaskById(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+        const userId = getUserIdOrRespond(req, res);
+        if (!userId) {
+            return;
+        }
+
         const id = String(req.params.id);
 
         if (!isValidUuid(id)) {
@@ -126,7 +155,7 @@ export async function getTaskById(req: Request, res: Response, next: NextFunctio
             return;
         }
 
-        const task = await svcGetTaskById(id);
+        const task = await svcGetTaskById(userId, id);
 
         if (!task) {
             res.status(404).json({
@@ -147,6 +176,11 @@ export async function getTaskById(req: Request, res: Response, next: NextFunctio
 
 export async function updateTask(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+        const userId = getUserIdOrRespond(req, res);
+        if (!userId) {
+            return;
+        }
+
         const id = String(req.params.id);
 
         if (!isValidUuid(id)) {
@@ -158,7 +192,7 @@ export async function updateTask(req: Request, res: Response, next: NextFunction
         }
 
         const input = req.body as UpdateTaskInput;
-        const task = await svcUpdateTask(id, input);
+        const task = await svcUpdateTask(userId, id, input);
 
         if (!task) {
             res.status(404).json({
@@ -179,6 +213,11 @@ export async function updateTask(req: Request, res: Response, next: NextFunction
 
 export async function updateTaskStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+        const userId = getUserIdOrRespond(req, res);
+        if (!userId) {
+            return;
+        }
+
         const id = String(req.params.id);
 
         if (!isValidUuid(id)) {
@@ -190,7 +229,7 @@ export async function updateTaskStatus(req: Request, res: Response, next: NextFu
         }
 
         const status = req.body.status as TaskStatus;
-        const task = await svcUpdateTaskStatus(id, status);
+        const task = await svcUpdateTaskStatus(userId, id, status);
 
         if (!task) {
             res.status(404).json({
@@ -211,6 +250,11 @@ export async function updateTaskStatus(req: Request, res: Response, next: NextFu
 
 export async function deleteTask(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+        const userId = getUserIdOrRespond(req, res);
+        if (!userId) {
+            return;
+        }
+
         const id = String(req.params.id);
 
         if (!isValidUuid(id)) {
@@ -221,7 +265,7 @@ export async function deleteTask(req: Request, res: Response, next: NextFunction
             return;
         }
 
-        const deleted = await svcDeleteTask(id);
+        const deleted = await svcDeleteTask(userId, id);
 
         if (!deleted) {
             res.status(404).json({
@@ -240,9 +284,14 @@ export async function deleteTask(req: Request, res: Response, next: NextFunction
     }
 }
 
-export async function getTaskStats(_req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getTaskStats(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-        const stats = await svcGetTaskStats();
+        const userId = getUserIdOrRespond(req, res);
+        if (!userId) {
+            return;
+        }
+
+        const stats = await svcGetTaskStats(userId);
 
         res.status(200).json({
             success: true,

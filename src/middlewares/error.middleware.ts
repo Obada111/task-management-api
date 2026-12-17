@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 
 function isWebRequest(req: Request): boolean {
-    return req.path === "/tasks" || req.path.startsWith("/tasks/");
+    return req.path === "/tasks" || req.path.startsWith("/tasks/") ||
+        req.path === "/login" || req.path === "/register" || req.path === "/logout";
 }
 
 export function notFoundHandler(req: Request, res: Response) {
@@ -29,7 +30,9 @@ export function errorHandler(err: Error, req: Request, res: Response, next: Next
 
     const status = "status" in err && typeof err.status === "number"
         ? err.status
-        : undefined;
+        : "statusCode" in err && typeof err.statusCode === "number"
+            ? err.statusCode
+            : undefined;
 
     if (err instanceof SyntaxError && status === 400) {
         res.status(400).json({
@@ -51,6 +54,14 @@ export function errorHandler(err: Error, req: Request, res: Response, next: Next
         res.status(413).json({
             success: false,
             message: "Payload too large"
+        });
+        return;
+    }
+
+    if (status !== undefined && status >= 400 && status < 500) {
+        res.status(status).json({
+            success: false,
+            message: err.message
         });
         return;
     }

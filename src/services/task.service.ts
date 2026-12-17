@@ -1,5 +1,13 @@
-import { AppDataSource } from "../data-source";
-import { TaskEntity } from "../entities/Task";
+import { Types } from 'mongoose';
+
+import { TaskModel, type TaskRecord } from '../entities/Task';
+import {
+    clearTaskCacheForUser,
+    getCachedTaskList,
+    getCachedTaskStats,
+    setCachedTaskList,
+    setCachedTaskStats
+} from './task-cache';
 import type {
     Task,
     CreateTaskInput,
@@ -11,22 +19,27 @@ import type {
 
 const MAX_LIMIT = 100;
 
-function toTask(entity: TaskEntity): Task {
+type TaskDocumentData = TaskRecord & { _id: Types.ObjectId };
+
+function toTask(document: TaskDocumentData): Task {
     return {
-        id: entity.id,
-        title: entity.title,
-        description: entity.description,
-        status: entity.status,
-        priority: entity.priority,
-        ...(entity.dueDate ? { dueDate: entity.dueDate } : {}),
-        createdAt: entity.createdAt.toISOString(),
-        updatedAt: entity.updatedAt.toISOString()
+        id: document.id,
+        title: document.title,
+        description: document.description,
+        status: document.status,
+        priority: document.priority,
+        ...(document.dueDate
+            ? { dueDate: document.dueDate.toISOString().slice(0, 10) }
+            : {}),
+        createdAt: document.createdAt.toISOString(),
+        updatedAt: document.updatedAt.toISOString()
     };
 }
 
-export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
-    const repository = AppDataSource.getRepository(TaskEntity);
-
+export async function getAllTasks(
+    userId: string,
+    query: TaskQuery
+): Promise<TaskListResult> {
     const rawPage = query.page;
     const page = rawPage !== undefined && Number.isFinite(rawPage)
         ? Math.max(1, Math.floor(rawPage))
@@ -38,52 +51,90 @@ export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
         : 10;
 
     const sortBy = query.sortBy || "createdAt";
-    const order = query.order === "asc" ? "ASC" : "DESC";
-
-    const queryBuilder = repository.createQueryBuilder("task");
-
-    if (query.status) {
-        queryBuilder.andWhere("task.status = :status", {
-            status: query.status
-        });
-    }
-
-    if (query.priority) {
-        queryBuilder.andWhere("task.priority = :priority", {
-            priority: query.priority
-        });
+    const direction = query.order === "asc" ? 1 : -1;
+    const normalizedQuery = {
+        status: query.status,
+        priority: query.priority,
+        search: query.search?.trim(),
+        sortBy,
+        order: direction === 1 ? "asc" : "desc",
+        page,
+        limit
+    };
+    const cacheKey = `${userId}:${JSON.stringify(normalizedQuery)}`;
+    const cachedResult = getCachedTaskList(cacheKey);
+    if (cachedResult) {
+        return cachedResult;
     }
 
     const trimmedSearch = query.search?.trim();
-    if (trimmedSearch) {
-        const escapedSearch = trimmedSearch.toLowerCase().replace(/[\\%_]/g, "\\$&");
-        queryBuilder.andWhere(
-            "(LOWER(task.title) LIKE :search ESCAPE '\\\\' OR LOWER(task.description) LIKE :search ESCAPE '\\\\')",
-            { search: `%${escapedSearch}%` }
-        );
-    }
+    const escapedSearch = trimmedSearch?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchExpression = escapedSearch
+        ? new RegExp(escapedSearch, 'i')
+        : undefined;
+    const filter = {
+        userId,
+        ...(query.status ? { status: query.status as Task["status"] } : {}),
+        ...(query.priority ? { priority: query.priority as Task["priority"] } : {}),
+        ...(searchExpression
+            ? {
+                $or: [
+                    { title: searchExpression },
+                    { description: searchExpression }
+                ]
+            }
+            : {})
+    };
 
-    if (sortBy === "priority") {
-        queryBuilder.orderBy(
-            "CASE task.priority WHEN 'high' THEN 3 WHEN 'medium' THEN 2 WHEN 'low' THEN 1 ELSE 0 END",
-            order
-        );
-    } else if (sortBy === "title") {
-        queryBuilder.orderBy("task.title", order);
-    } else if (sortBy === "dueDate") {
-        queryBuilder.orderBy("task.dueDate IS NULL", "ASC");
-        queryBuilder.addOrderBy("task.dueDate", order);
+    const skip = (page - 1) * limit;
+    const total = await TaskModel.countDocuments(filter);
+    let documents: TaskDocumentData[];
+
+    if (sortBy === 'priority') {
+        documents = await TaskModel.aggregate<TaskDocumentData>([
+            { $match: filter },
+            {
+                $addFields: {
+                    priorityOrder: {
+                        $switch: {
+                            branches: [
+                                { case: { $eq: ['$priority', 'high'] }, then: 3 },
+                                { case: { $eq: ['$priority', 'medium'] }, then: 2 },
+                                { case: { $eq: ['$priority', 'low'] }, then: 1 }
+                            ],
+                            default: 0
+                        }
+                    }
+                }
+            },
+            { $sort: { priorityOrder: direction, id: 1 } },
+            { $skip: skip },
+            { $limit: limit },
+            { $project: { priorityOrder: 0 } }
+        ]);
+    } else if (sortBy === 'dueDate') {
+        documents = await TaskModel.aggregate<TaskDocumentData>([
+            { $match: filter },
+            {
+                $addFields: {
+                    dueDateMissing: { $eq: ['$dueDate', null] }
+                }
+            },
+            { $sort: { dueDateMissing: 1, dueDate: direction, id: 1 } },
+            { $skip: skip },
+            { $limit: limit },
+            { $project: { dueDateMissing: 0 } }
+        ]);
     } else {
-        queryBuilder.orderBy("task.createdAt", order);
+        documents = await TaskModel.find(filter)
+            .sort({ [sortBy]: direction, id: 1 })
+            .skip(skip)
+            .limit(limit)
+            .exec();
     }
 
-    queryBuilder.addOrderBy("task.id", "ASC");
-    queryBuilder.skip((page - 1) * limit).take(limit);
-
-    const [entities, total] = await queryBuilder.getManyAndCount();
-
-    return {
-        tasks: entities.map(toTask),
+    const result = {
+        tasks: documents.map(toTask),
         pagination: {
             page,
             limit,
@@ -91,38 +142,45 @@ export async function getAllTasks(query: TaskQuery): Promise<TaskListResult> {
             totalPages: Math.ceil(total / limit)
         }
     };
+
+    setCachedTaskList(cacheKey, result);
+    return result;
 }
 
-export async function getTaskById(id: string): Promise<Task | null> {
-    const repository = AppDataSource.getRepository(TaskEntity);
-
-    const task = await repository.findOneBy({ id });
+export async function getTaskById(
+    userId: string,
+    id: string
+): Promise<Task | null> {
+    const task = await TaskModel.findOne({ id, userId }).exec();
 
     return task ? toTask(task) : null;
 }
 
-export async function createTask(input: CreateTaskInput): Promise<Task> {
-    const repository = AppDataSource.getRepository(TaskEntity);
-
-    const task = repository.create({
+export async function createTask(
+    userId: string,
+    input: CreateTaskInput
+): Promise<Task> {
+    const task = await TaskModel.create({
+        userId,
         title: input.title.trim(),
         description: input.description?.trim() ?? "",
         status: input.status ?? "pending",
         priority: input.priority ?? "medium",
-        dueDate: input.dueDate ?? null
+        dueDate: input.dueDate
+            ? new Date(`${input.dueDate}T00:00:00.000Z`)
+            : null,
     });
 
-    const savedTask = await repository.save(task);
-
-    return toTask(savedTask);
+    clearTaskCacheForUser(userId);
+    return toTask(task);
 }
 
 export async function updateTask(
+    userId: string,
     id: string,
     input: UpdateTaskInput
 ): Promise<Task | null> {
-    const repository = AppDataSource.getRepository(TaskEntity);
-    const task = await repository.findOneBy({ id });
+    const task = await TaskModel.findOne({ id, userId }).exec();
 
     if (!task) {
         return null;
@@ -145,46 +203,52 @@ export async function updateTask(
     }
 
     if (input.dueDate !== undefined) {
-        task.dueDate = input.dueDate;
+        task.dueDate = input.dueDate
+            ? new Date(`${input.dueDate}T00:00:00.000Z`)
+            : null;
     }
 
-    const savedTask = await repository.save(task);
+    const savedTask = await task.save();
 
+    clearTaskCacheForUser(userId);
     return toTask(savedTask);
 }
 
 export async function updateTaskStatus(
+    userId: string,
     id: string,
     status: Task["status"]
 ): Promise<Task | null> {
-    return updateTask(id, { status });
+    return updateTask(userId, id, { status });
 }
 
-export async function deleteTask(id: string): Promise<boolean> {
-    const repository = AppDataSource.getRepository(TaskEntity);
+export async function deleteTask(userId: string, id: string): Promise<boolean> {
+    const result = await TaskModel.deleteOne({ id, userId }).exec();
 
-    const result = await repository.delete({ id });
+    if (result.deletedCount > 0) {
+        clearTaskCacheForUser(userId);
+        return true;
+    }
 
-    return (result.affected ?? 0) > 0;
+    return false;
 }
 
-export async function getTaskStats(): Promise<TaskStats> {
-    const repository = AppDataSource.getRepository(TaskEntity);
+export async function getTaskStats(userId: string): Promise<TaskStats> {
+    const cachedStats = getCachedTaskStats(userId);
+    if (cachedStats) {
+        return cachedStats;
+    }
 
     const [total, statusRows, priorityRows] = await Promise.all([
-        repository.count(),
-        repository
-            .createQueryBuilder("task")
-            .select("task.status", "status")
-            .addSelect("COUNT(*)", "count")
-            .groupBy("task.status")
-            .getRawMany<{ status: Task["status"]; count: string }>(),
-        repository
-            .createQueryBuilder("task")
-            .select("task.priority", "priority")
-            .addSelect("COUNT(*)", "count")
-            .groupBy("task.priority")
-            .getRawMany<{ priority: Task["priority"]; count: string }>()
+        TaskModel.countDocuments({ userId }),
+        TaskModel.aggregate<{ _id: Task["status"]; count: number }>([
+            { $match: { userId } },
+            { $group: { _id: '$status', count: { $sum: 1 } } }
+        ]),
+        TaskModel.aggregate<{ _id: Task["priority"]; count: number }>([
+            { $match: { userId } },
+            { $group: { _id: '$priority', count: { $sum: 1 } } }
+        ])
     ]);
 
     const stats: TaskStats = {
@@ -202,12 +266,13 @@ export async function getTaskStats(): Promise<TaskStats> {
     };
 
     for (const row of statusRows) {
-        stats.byStatus[row.status] = Number(row.count);
+        stats.byStatus[row._id] = row.count;
     }
 
     for (const row of priorityRows) {
-        stats.byPriority[row.priority] = Number(row.count);
+        stats.byPriority[row._id] = row.count;
     }
 
+    setCachedTaskStats(userId, stats);
     return stats;
 }

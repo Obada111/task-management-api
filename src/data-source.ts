@@ -1,22 +1,8 @@
-import "reflect-metadata";
-import { DataSource } from "typeorm";
-import dotenv from "dotenv";
+import mongoose from 'mongoose';
 
-dotenv.config();
+export async function connectToDatabase(): Promise<void> {
+  const uri =
+    process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27017/task_management';
 
-export const AppDataSource = new DataSource({
-  type: "mysql",
-
-  host: process.env.DB_HOST || "localhost",
-  port: Number(process.env.DB_PORT) || 3306,
-  username: process.env.DB_USER || process.env.DB_USERNAME || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || process.env.DB_DATABASE || "task_management",
-
-  synchronize: false,
-  logging: false,
-  dateStrings: ["DATE"],
-
-  entities: [__dirname + "/entities/**/*{.js,.ts}"],
-  migrations: [__dirname + "/migrations/**/*{.js,.ts}"],
-});
+  await mongoose.connect(uri);
+}

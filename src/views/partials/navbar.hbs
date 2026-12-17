@@ -1,13 +1,33 @@
 
 <nav>
-    <h2>Task Manager</h2>
+    <h2>
+        <a href="{{#if currentUser}}/tasks{{else}}/login{{/if}}">Task Manager</a>
+    </h2>
 
     <ul>
-        <li>
-            <a href="/tasks">All Tasks</a>
-        </li>
-        <li>
-            <a href="/tasks/new">Create Task</a>
-        </li>
+        {{#if currentUser}}
+            <li>
+                <a href="/tasks">All Tasks</a>
+            </li>
+            <li>
+                <a href="/tasks/new">Create Task</a>
+            </li>
+            <li class="nav-user">
+                {{#if currentUser.name}}
+                    Signed in as {{currentUser.name}}
+                {{else}}
+                    Signed in as {{currentUser.email}}
+                {{/if}}
+            </li>
+            <li>
+                <form action="/logout" method="POST" class="nav-logout">
+                    <button type="submit">Sign out</button>
+                </form>
+            </li>
+        {{else}}
+            <li>
+                <a href="/login">Sign in</a>
+            </li>
+        {{/if}}
     </ul>
 </nav>
