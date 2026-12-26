@@ -1,43 +1,22 @@
-// Basic API tests for the file-based version.
-// Run with: npm test (it builds the project first).
+// Basic API tests (no Redis needed: without Redis the app reads the file directly).
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const os = require("node:os");
-const path = require("node:path");
+const { useTempDataFolder, loadDist, startApp } = require("./helpers");
 
-// Use a temporary folder so the real data/tasks.json is not changed.
-const projectRoot = path.join(__dirname, "..");
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "tasks-test-"));
-fs.mkdirSync(path.join(tempDir, "data"));
-fs.writeFileSync(path.join(tempDir, "data", "tasks.json"), "[]");
-process.chdir(tempDir);
-
-const app = require(path.join(projectRoot, "dist", "app.js")).default;
+const data = useTempDataFolder();
+const app = loadDist("app.js").default;
 
 let server;
-let baseUrl;
+let request;
 
 test.before(async () => {
-    server = app.listen(0);
-    await new Promise((resolve) => server.once("listening", resolve));
-    baseUrl = `http://127.0.0.1:${server.address().port}`;
+    ({ server, request } = await startApp(app));
 });
 
 test.after(() => {
     server.close();
-    process.chdir(projectRoot);
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    data.cleanup();
 });
-
-async function request(method, url, body) {
-    const response = await fetch(baseUrl + url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body)
-    });
-    return { status: response.status, body: await response.json() };
-}
 
 test("CRUD flow works", async () => {
     const created = await request("POST", "/api/tasks", { title: "Learn Express", priority: "high" });

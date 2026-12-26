@@ -2,6 +2,7 @@
 import express from "express";
 
 import taskRoutes from "./routes/task.routes";
+import { redisClient } from "./config/redis";
 
 import {
     notFoundHandler,
@@ -15,7 +16,8 @@ app.use(express.json());
 app.get("/health", (_req, res) => {
     res.status(200).json({
         success: true,
-        message: "Server is running"
+        message: "Server is running",
+        cache: redisClient.isReady ? "redis connected" : "redis not connected"
     });
 });
 
