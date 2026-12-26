@@ -7,7 +7,15 @@ export function notFoundHandler(req: Request, res: Response) {
     });
 }
 
-export function errorHandler(err: Error, req: Request, res: Response, next: NextFunction) {
+export function errorHandler(err: Error & { type?: string }, req: Request, res: Response, next: NextFunction) {
+    // express.json() throws this error when the request body is not valid JSON
+    if (err.type === "entity.parse.failed") {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid JSON body"
+        });
+    }
+
     console.log(err);
     res.status(500).json({
         success: false,

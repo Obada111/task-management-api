@@ -2,6 +2,31 @@
 
 A simple REST API for managing tasks, built with Node.js, Express and TypeScript. Tasks are saved in a JSON file, so no database is needed.
 
+> This is the `main` branch: the original **file-based storage** version.
+> Other storage technologies live in their own branches. See [Project Branches](#project-branches).
+
+## Project Branches
+
+Each technology is built in its own branch. The branches are **not merged** into `main`, so `main` always stays the file-based version.
+
+| Branch | Storage / technology | What it adds | Docs |
+| --- | --- | --- | --- |
+| `main` | JSON file (`data/tasks.json`) | The original API: CRUD, filter, search, sort, pagination, stats | This README |
+| `feature/redis` | JSON file + **Redis cache** | Caches `GET` responses in Redis with a TTL and clears the cache on every change | README of that branch |
+| `feature/database` | **MySQL + TypeORM** | Tasks in a MySQL table, migrations, a small web page (Handlebars) | README of that branch |
+| `feat/auth-and-user-tasks` | MySQL + TypeORM + **JWT** | Register / login, every user sees only their own tasks | README of that branch |
+| `feature/mongodb` | **MongoDB + Mongoose** | Tasks and users in MongoDB, JWT auth, aggregation for stats, web page | README of that branch |
+
+Switch to a branch and install its packages (every branch has its own `package.json`):
+
+```bash
+git fetch
+git switch feature/redis      # or feature/mongodb, feature/database, feat/auth-and-user-tasks
+npm install
+```
+
+Go back to the original version with `git switch main` and run `npm install` again.
+
 ## Features
 
 - Create, read, update and delete tasks
@@ -28,6 +53,8 @@ A simple REST API for managing tasks, built with Node.js, Express and TypeScript
 Task-managment-api/
 ├── data/
 │   └── tasks.json
+├── tests/
+│   └── api.test.js
 ├── src/
 │   ├── controllers/
 │   │   └── task.controller.ts
@@ -110,6 +137,17 @@ npm run typecheck
 
 Checks the TypeScript code for errors without running it.
 
+```bash
+npm test
+```
+
+Builds the project and runs the API tests in `tests/`. The tests use a temporary copy of the data file, so your `data/tasks.json` is not changed.
+
+### How the file is saved safely
+
+- Create, update and delete run **one after another** (a small queue in `src/utils/file.utils.ts`), so two requests at the same time can not overwrite each other.
+- The file is written to `tasks.json.tmp` first and then renamed, so `tasks.json` is never left half written.
+
 ## API Endpoints
 
 Base URL: `http://localhost:3000`
@@ -146,7 +184,7 @@ The server also adds `id`, `createdAt` and `updatedAt` automatically.
 | `search` | Search in title and description | `?search=express` |
 | `sortBy` | `createdAt`, `dueDate`, `priority` or `title` (default `createdAt`) | `?sortBy=priority` |
 | `order` | `asc` or `desc` (default `desc`) | `?order=asc` |
-| `page` | Page number (default 1) | `?page=2` |
+| `page` | Page number (default 1, values below 1 become 1) | `?page=2` |
 | `limit` | Tasks per page (default 10, maximum 100) | `?limit=5` |
 
 You can combine them:
@@ -255,7 +293,7 @@ Error:
 | --- | --- |
 | 200 | OK |
 | 201 | Task created |
-| 400 | Invalid input |
+| 400 | Invalid input or invalid JSON body |
 | 404 | Task or route not found |
 | 500 | Server error |
 
